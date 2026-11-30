@@ -13,10 +13,8 @@ use App\Support\OnlineOrderingSettings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('layouts.online')]
 class OrderingPage extends Component
 {
     public Restaurant $restaurant;

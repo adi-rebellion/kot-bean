@@ -8,10 +8,8 @@ use App\Models\Restaurant;
 use App\Services\OnlineOrderPlacementService;
 use App\Support\OnlineOrderPresenter;
 use Illuminate\Contracts\View\View;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-#[Layout('layouts.online')]
 class TrackOrderPage extends Component
 {
     public Restaurant $restaurant;

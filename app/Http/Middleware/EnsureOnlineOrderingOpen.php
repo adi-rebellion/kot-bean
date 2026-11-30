@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Models\Restaurant;
+use App\Support\OnlineOrderingSchema;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -15,6 +16,10 @@ class EnsureOnlineOrderingOpen
 
         if (! $restaurant instanceof Restaurant) {
             abort(404);
+        }
+
+        if (! OnlineOrderingSchema::isReady()) {
+            abort(503, 'Online pickup is not available yet — the server needs the latest database migration. Ask your administrator to run: php artisan migrate --force');
         }
 
         if (! $restaurant->onlineOrderingEnabled()) {

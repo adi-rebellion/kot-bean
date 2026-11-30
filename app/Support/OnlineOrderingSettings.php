@@ -81,7 +81,7 @@ class OnlineOrderingSettings
         $dayKey = strtolower($now->format('D'));
         $window = $configured[$dayKey] ?? $configured[$now->englishDayOfWeek] ?? null;
 
-        if ($window === null) {
+        if ($window === null || ! is_array($window) || count($window) < 2) {
             return false;
         }
 

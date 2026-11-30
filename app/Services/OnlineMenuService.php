@@ -5,13 +5,18 @@ namespace App\Services;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Restaurant;
+use App\Support\OnlineOrderingSchema;
 use Illuminate\Support\Collection;
 
 class OnlineMenuService
 {
     public function isProductOrderable(Product $product): bool
     {
-        if (! $product->is_available || ! $product->is_online_orderable) {
+        if (! $product->is_available) {
+            return false;
+        }
+
+        if (OnlineOrderingSchema::productsHaveOnlineFlag() && ! $product->is_online_orderable) {
             return false;
         }
 
@@ -28,7 +33,10 @@ class OnlineMenuService
             ->with([
                 'products' => fn ($query) => $query
                     ->where('is_available', true)
-                    ->where('is_online_orderable', true)
+                    ->when(
+                        OnlineOrderingSchema::productsHaveOnlineFlag(),
+                        fn ($q) => $q->where('is_online_orderable', true),
+                    )
                     ->orderBy('sort_order')
                     ->with(['variants' => fn ($q) => $q->where('is_available', true)->orderBy('sort_order'), 'addons' => fn ($q) => $q->where('is_available', true)->orderBy('sort_order')]),
             ])
