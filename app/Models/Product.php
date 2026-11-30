@@ -35,6 +35,7 @@ class Product extends Model
         'has_variants',
         'track_inventory',
         'is_available',
+        'is_online_orderable',
         'sort_order',
     ];
 
@@ -50,6 +51,7 @@ class Product extends Model
             'has_variants' => 'boolean',
             'track_inventory' => 'boolean',
             'is_available' => 'boolean',
+            'is_online_orderable' => 'boolean',
             'sort_order' => 'integer',
         ];
     }

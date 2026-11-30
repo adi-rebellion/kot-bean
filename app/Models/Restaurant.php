@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Support\MenuProductFields;
+use App\Support\OnlineOrderingSettings;
 use App\Support\Timezones;
 use Database\Factories\RestaurantFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -158,6 +159,21 @@ class Restaurant extends Model
         $color = $this->settings['theme_color'] ?? '#f59e0b';
 
         return preg_match('/^#[0-9A-Fa-f]{6}$/', $color) ? $color : '#f59e0b';
+    }
+
+    public function onlineOrderingSettings(): OnlineOrderingSettings
+    {
+        return OnlineOrderingSettings::forRestaurant($this);
+    }
+
+    public function onlineOrderingEnabled(): bool
+    {
+        return $this->onlineOrderingSettings()->enabled();
+    }
+
+    public function isOnlineOrderingOpen(): bool
+    {
+        return $this->onlineOrderingSettings()->isOpenNow($this);
     }
 
     public function logoUrl(): ?string

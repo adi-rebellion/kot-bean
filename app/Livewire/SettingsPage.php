@@ -3,10 +3,11 @@
 namespace App\Livewire;
 
 use App\Support\MenuProductFields;
+use App\Support\OnlineOrderingSettings;
 use App\Support\Timezones;
 use Illuminate\Contracts\View\View;
-use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -51,6 +52,18 @@ class SettingsPage extends Component
     /** @var array<string, bool> */
     public array $menu_product_fields = [];
 
+    public bool $online_ordering_enabled = false;
+
+    public string $online_pickup_instructions = '';
+
+    public string $online_max_pending_orders = '50';
+
+    public string $online_kitchen_parallel_slots = '3';
+
+    public string $online_prep_buffer_minutes = '5';
+
+    public string $online_prep_round_minutes = '5';
+
     /** @var array<string, string> */
     public array $themePresets = [
         'amber' => '#f59e0b',
@@ -84,6 +97,14 @@ class SettingsPage extends Component
             'current_logo_url' => $restaurant->logoUrl(),
             'menu_product_fields' => $restaurant->menuProductFields(),
         ]);
+
+        $online = OnlineOrderingSettings::forRestaurant($restaurant);
+        $this->online_ordering_enabled = $online->enabled();
+        $this->online_pickup_instructions = $online->pickupInstructions();
+        $this->online_max_pending_orders = (string) $online->maxPendingOrders();
+        $this->online_kitchen_parallel_slots = (string) $online->kitchenParallelSlots();
+        $this->online_prep_buffer_minutes = (string) $online->prepBufferMinutes();
+        $this->online_prep_round_minutes = (string) $online->prepRoundMinutes();
     }
 
     public function updatedLogo(): void
@@ -122,6 +143,12 @@ class SettingsPage extends Component
             'loyalty_rupees_per_point' => 'nullable|numeric|min:0.01|max:1000',
             'theme_color' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
             'logo' => 'nullable|file|mimes:jpg,jpeg,png,webp,svg|max:2048',
+            'online_ordering_enabled' => 'boolean',
+            'online_pickup_instructions' => 'nullable|string|max:1000',
+            'online_max_pending_orders' => 'required|integer|min:1|max:500',
+            'online_kitchen_parallel_slots' => 'required|integer|min:1|max:20',
+            'online_prep_buffer_minutes' => 'required|integer|min:0|max:120',
+            'online_prep_round_minutes' => 'required|integer|min:1|max:30',
         ]);
 
         $restaurant = auth()->user()->restaurant;
@@ -136,6 +163,16 @@ class SettingsPage extends Component
                 $key => (bool) ($this->menu_product_fields[$key] ?? true),
             ])
             ->all();
+
+        $settings['online_ordering'] = OnlineOrderingSettings::mergeFromInput([
+            'enabled' => $this->online_ordering_enabled,
+            'pickup_instructions' => $this->online_pickup_instructions,
+            'max_pending_orders' => (int) $data['online_max_pending_orders'],
+            'kitchen_parallel_slots' => (int) $data['online_kitchen_parallel_slots'],
+            'prep_buffer_minutes' => (int) $data['online_prep_buffer_minutes'],
+            'prep_round_minutes' => (int) $data['online_prep_round_minutes'],
+            'pay_at_counter' => true,
+        ], $settings['online_ordering'] ?? null);
 
         $logoPath = $restaurant->logo_path;
 

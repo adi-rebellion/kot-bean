@@ -1,8 +1,10 @@
 <?php
 
+use App\Http\Middleware\EnsureOnlineOrderingOpen;
 use App\Http\Middleware\EnsurePermission;
 use App\Http\Middleware\EnsureRestaurantContext;
 use App\Http\Middleware\ForcePublicApplicationUrl;
+use App\Http\Middleware\ResolveOnlineRestaurant;
 use App\Http\Middleware\SetRestaurantTimezone;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,6 +28,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => EnsurePermission::class,
             'restaurant.context' => EnsureRestaurantContext::class,
             'restaurant.timezone' => SetRestaurantTimezone::class,
+            'online.restaurant' => ResolveOnlineRestaurant::class,
+            'online.open' => EnsureOnlineOrderingOpen::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

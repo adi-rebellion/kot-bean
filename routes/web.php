@@ -5,8 +5,8 @@ use App\Http\Controllers\PrintController;
 use App\Http\Controllers\PwaController;
 use App\Http\Controllers\ReportExportController;
 use App\Livewire\CashRegisterIndex;
-use App\Livewire\DailySalesLedgerIndex;
 use App\Livewire\CustomersIndex;
+use App\Livewire\DailySalesLedgerIndex;
 use App\Livewire\DashboardPage;
 use App\Livewire\ExpensesIndex;
 use App\Livewire\InventoryIndex;
@@ -143,3 +143,4 @@ Route::middleware(['auth', 'verified', 'restaurant.context', 'restaurant.timezon
 });
 
 require __DIR__.'/auth.php';
+require __DIR__.'/online.php';

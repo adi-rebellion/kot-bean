@@ -35,6 +35,30 @@ class CustomerService
         ]);
     }
 
+    public function findOrCreateByEmail(int $restaurantId, string $name, string $email): Customer
+    {
+        $email = strtolower(trim($email));
+
+        $customer = Customer::query()
+            ->where('restaurant_id', $restaurantId)
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->first();
+
+        if ($customer) {
+            if ($customer->name !== $name) {
+                $customer->update(['name' => $name]);
+            }
+
+            return $customer->fresh();
+        }
+
+        return Customer::create([
+            'restaurant_id' => $restaurantId,
+            'name' => $name,
+            'email' => $email,
+        ]);
+    }
+
     public function recordCompletedOrder(Customer $customer, Order $order): void
     {
         $customer->update([

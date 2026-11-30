@@ -21,9 +21,15 @@
                     Table {{ $kot->table->name }}
                 @else
                     {{ $kot->order?->type?->label() ?? 'Order' }}
+                    @if($kot->order?->source?->value === 'online')
+                        <span class="font-semibold text-indigo-700">· Online pickup</span>
+                    @endif
                 @endif
                 · {{ $kot->created_at->diffForHumans() }}
             </p>
+            @if($kot->order?->customer && $kot->order?->source?->value === 'online')
+                <p class="mt-1 text-sm font-medium text-slate-800">{{ $kot->order->customer->name }} · {{ $kot->order->customer->email ?? $kot->order->customer->phone }}</p>
+            @endif
         </div>
         <span class="rounded-full bg-white px-3 py-1 text-sm font-semibold text-slate-700 shadow-sm">
             {{ $kot->status->label() }}

@@ -21,6 +21,8 @@
         default => 'bg-amber-500/20 text-amber-300',
     };
 
+    $isOnlinePickup = $kot->order?->source?->value === 'online';
+
     $cardBorderClass = match (true) {
         $isUrgent => 'border-red-500/50',
         $isWarning => 'border-orange-500/40',
@@ -53,6 +55,9 @@
             <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $typeBadgeClass }}">
                 {{ $typeLabel }}
             </span>
+            @if ($isOnlinePickup)
+                <span class="inline-flex rounded-full bg-indigo-500/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-200">Online pickup</span>
+            @endif
             @if ($kot->table && auth()->user()?->restaurant?->usesTables())
                 <span class="inline-flex items-center rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-semibold text-slate-200">
                     {{ $kot->table->name }}
@@ -60,6 +65,14 @@
             @endif
             <span class="text-xs text-slate-500">{{ $kot->created_at->format('g:i A') }}</span>
         </div>
+        @if ($isOnlinePickup && $kot->order?->customer)
+            <p class="mt-2 truncate text-sm font-medium text-slate-200">
+                {{ $kot->order->customer->name }}
+                @if($kot->order->customer->email)
+                    <span class="text-slate-400">· {{ $kot->order->customer->email }}</span>
+                @endif
+            </p>
+        @endif
     </div>
 
     <ul class="space-y-2 px-4 py-3">
@@ -105,5 +118,17 @@
             <span wire:loading.remove wire:target="advanceStatus">{{ $actionLabel }}</span>
             <span wire:loading wire:target="advanceStatus">Updating…</span>
         </button>
+        @if ($isOnlinePickup && in_array($kot->status->value, ['pending', 'accepted', 'preparing'], true))
+            <button
+                wire:click="rejectKot({{ $kot->id }})"
+                wire:confirm="Reject this online pickup order? The customer will see it as cancelled."
+                wire:loading.attr="disabled"
+                wire:target="rejectKot"
+                type="button"
+                class="flex w-full items-center justify-center rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-2.5 text-sm font-semibold text-red-200 hover:bg-red-500/20 disabled:opacity-50"
+            >
+                Reject order
+            </button>
+        @endif
     </div>
 </article>

@@ -100,6 +100,10 @@
                 <input wire:model="is_available" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
                 Available for ordering
             </label>
+            <label class="flex items-center gap-2 text-sm text-slate-700">
+                <input wire:model="is_online_orderable" type="checkbox" class="rounded border-slate-300 text-amber-600 focus:ring-amber-500">
+                Available for online pickup
+            </label>
         </div>
 
         @if ($this->fieldEnabled('variants') && $product?->exists && ($has_variants || $variants->isNotEmpty()))

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Models\Concerns\BelongsToRestaurant;
@@ -25,6 +26,7 @@ class Order extends Model
         'created_by',
         'served_by',
         'type',
+        'source',
         'status',
         'subtotal',
         'tax_amount',
@@ -35,20 +37,27 @@ class Order extends Model
         'delivery_address',
         'delivery_phone',
         'confirmed_at',
+        'estimated_ready_at',
+        'estimated_prep_minutes',
         'completed_at',
         'cancelled_at',
+        'idempotency_key',
+        'customer_access_token',
     ];
 
     protected function casts(): array
     {
         return [
             'type' => OrderType::class,
+            'source' => OrderSource::class,
             'status' => OrderStatus::class,
             'subtotal' => 'decimal:2',
             'tax_amount' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'total' => 'decimal:2',
             'confirmed_at' => 'datetime',
+            'estimated_ready_at' => 'datetime',
+            'estimated_prep_minutes' => 'integer',
             'completed_at' => 'datetime',
             'cancelled_at' => 'datetime',
         ];

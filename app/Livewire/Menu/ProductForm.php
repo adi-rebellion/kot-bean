@@ -51,6 +51,8 @@ class ProductForm extends Component
 
     public bool $is_available = true;
 
+    public bool $is_online_orderable = true;
+
     public int $sort_order = 0;
 
     public ?int $generationId = null;
@@ -104,6 +106,7 @@ class ProductForm extends Component
                 'has_variants' => (bool) $product->has_variants,
                 'track_inventory' => (bool) $product->track_inventory,
                 'is_available' => (bool) $product->is_available,
+                'is_online_orderable' => (bool) $product->is_online_orderable,
                 'sort_order' => (int) $product->sort_order,
             ]);
         }
@@ -125,6 +128,7 @@ class ProductForm extends Component
             'category_id' => 'nullable|exists:categories,id',
             'price' => 'required|numeric|min:0',
             'is_available' => 'boolean',
+            'is_online_orderable' => 'boolean',
         ];
 
         if ($this->fieldEnabled('description')) {
@@ -223,6 +227,7 @@ class ProductForm extends Component
         }
 
         $data['is_available'] = $data['is_available'] ?? $this->is_available;
+        $data['is_online_orderable'] = $data['is_online_orderable'] ?? $this->is_online_orderable;
 
         $productService = app(ProductService::class);
 

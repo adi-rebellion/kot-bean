@@ -55,6 +55,9 @@
             @if ($order)
                 <span class="hidden rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 sm:inline">{{ $order->order_number }}</span>
             @endif
+            <button wire:click="openPickupLookupModal" type="button" class="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 sm:px-3 sm:text-sm">
+                Pickup pay
+            </button>
             <button wire:click="startNewOrder" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 sm:px-3 sm:text-sm">
                 New
             </button>
@@ -412,6 +415,25 @@
                 <div class="mt-5 grid grid-cols-2 gap-2">
                     <button wire:click="cancelCustomize" type="button" class="rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600">Cancel</button>
                     <button wire:click="confirmCustomize" type="button" class="rounded-xl bg-amber-500 py-3 text-sm font-bold text-white hover:bg-amber-600">Add to cart</button>
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($showPickupLookupModal)
+        <div class="fixed inset-0 z-50 flex items-end justify-center bg-slate-900/50 p-4 sm:items-center">
+            <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl">
+                <h2 class="text-lg font-bold text-slate-900">Online pickup payment</h2>
+                <p class="mt-1 text-sm text-slate-500">Enter the order number from the customer’s email or tracking page.</p>
+                <input
+                    wire:model="pickupOrderNumber"
+                    type="text"
+                    placeholder="e.g. ORD-000001"
+                    class="mt-4 w-full rounded-xl border-slate-200 text-sm uppercase focus:border-amber-500 focus:ring-amber-500/30"
+                >
+                <div class="mt-5 grid grid-cols-2 gap-2">
+                    <button wire:click="closePickupLookupModal" type="button" class="rounded-xl border border-slate-200 py-3 text-sm font-semibold text-slate-600">Cancel</button>
+                    <button wire:click="loadPickupOrderForPayment" type="button" class="rounded-xl bg-indigo-600 py-3 text-sm font-bold text-white hover:bg-indigo-700">Load order</button>
                 </div>
             </div>
         </div>

@@ -3,10 +3,13 @@
 namespace App\Livewire;
 
 use App\Enums\KotStatus;
+use App\Enums\OrderSource;
 use App\Models\Kot;
 use App\Services\KotService;
+use App\Services\OrderService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -71,6 +74,31 @@ class KitchenDisplay extends Component
         }
 
         app(KotService::class)->updateStatus($kot, $nextStatus);
+        $this->refreshKots();
+    }
+
+    public function rejectKot(int $kotId): void
+    {
+        $kot = Kot::with('order')->findOrFail($kotId);
+
+        if ($kot->order?->source !== OrderSource::Online) {
+            return;
+        }
+
+        if (! in_array($kot->status, [KotStatus::Pending, KotStatus::Accepted, KotStatus::Preparing], true)) {
+            return;
+        }
+
+        try {
+            app(OrderService::class)->cancel(
+                $kot->order,
+                auth()->user(),
+                'Rejected from kitchen (online pickup)',
+            );
+        } catch (InvalidArgumentException) {
+            return;
+        }
+
         $this->refreshKots();
     }
 

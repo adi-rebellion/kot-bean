@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\OrderSource;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
 use App\Enums\PaymentMethod;
@@ -13,13 +14,13 @@ use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductAddon;
 use App\Models\ProductVariant;
-use App\Support\OrderItemModifiers;
 use App\Models\RestaurantTable;
 use App\Services\CustomerService;
 use App\Services\OrderService;
 use App\Services\PaymentService;
 use App\Services\PromotionService;
 use App\Services\TableService;
+use App\Support\OrderItemModifiers;
 use Illuminate\Contracts\View\View;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
@@ -72,6 +73,10 @@ class PosPage extends Component
     public string $orderNotes = '';
 
     public string $promoCode = '';
+
+    public bool $showPickupLookupModal = false;
+
+    public string $pickupOrderNumber = '';
 
     protected OrderService $orderService;
 
@@ -457,6 +462,59 @@ class PosPage extends Component
         $this->showPaymentModal = false;
     }
 
+    public function openPickupLookupModal(): void
+    {
+        $this->pickupOrderNumber = '';
+        $this->showPickupLookupModal = true;
+        $this->errorMessage = '';
+    }
+
+    public function closePickupLookupModal(): void
+    {
+        $this->showPickupLookupModal = false;
+        $this->pickupOrderNumber = '';
+    }
+
+    public function loadPickupOrderForPayment(): void
+    {
+        $number = trim($this->pickupOrderNumber);
+
+        if ($number === '') {
+            $this->errorMessage = 'Enter the order number from the customer’s confirmation.';
+
+            return;
+        }
+
+        $order = Order::query()
+            ->where('restaurant_id', auth()->user()->restaurant_id)
+            ->where('order_number', $number)
+            ->where('source', OrderSource::Online)
+            ->whereNotIn('status', [
+                OrderStatus::Draft,
+                OrderStatus::Cancelled,
+                OrderStatus::Completed,
+                OrderStatus::Paid,
+            ])
+            ->with(['customer', 'items'])
+            ->first();
+
+        if (! $order) {
+            $this->errorMessage = 'No payable online pickup order found for that number.';
+
+            return;
+        }
+
+        $this->orderId = $order->id;
+        $this->customerName = $order->customer?->name ?? '';
+        $this->customerPhone = $order->customer?->phone ?? '';
+        $this->orderNotes = $order->notes ?? '';
+        $this->showPickupLookupModal = false;
+        $this->pickupOrderNumber = '';
+        $this->errorMessage = '';
+        $this->successMessage = "Loaded {$order->order_number} — collect payment at counter.";
+        $this->openPaymentModal();
+    }
+
     public function startNewOrder(): void
     {
         $this->orderId = null;
@@ -469,6 +527,8 @@ class PosPage extends Component
         $this->errorMessage = '';
         $this->showPaymentModal = false;
         $this->showCustomizeModal = false;
+        $this->showPickupLookupModal = false;
+        $this->pickupOrderNumber = '';
     }
 
     public function render(): View
