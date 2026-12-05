@@ -27,7 +27,7 @@
                     <div class="flex items-start justify-between gap-3">
                         <div>
                             <p class="font-semibold text-slate-900">{{ $order->order_number }}</p>
-                            <p class="mt-0.5 text-sm text-slate-500">{{ $order->created_at->format('M j, g:i A') }}</p>
+                            <p class="mt-0.5 text-sm text-slate-500"><x-restaurant-datetime :at="$order->created_at" /></p>
                         </div>
                         <x-order-status-badge :status="$order->status" />
                     </div>
@@ -67,7 +67,7 @@
                                 <td class="px-4 py-3 text-sm text-slate-600">{{ $order->table?->name ?? '—' }}</td>
                                 <td class="px-4 py-3"><x-order-status-badge :status="$order->status" /></td>
                                 <td class="px-4 py-3 text-sm font-semibold text-amber-600">₹{{ number_format((float) $order->total, 2) }}</td>
-                                <td class="px-4 py-3 text-sm text-slate-500">{{ $order->created_at->format('M j, g:i A') }}</td>
+                                <td class="px-4 py-3 text-sm text-slate-500"><x-restaurant-datetime :at="$order->created_at" /></td>
                                 <td class="px-4 py-3 text-right text-sm">
                                     <a href="{{ route('orders.invoice', $order) }}" target="_blank" class="font-medium text-slate-600 hover:text-slate-900">Invoice</a>
                                     @if ($order->kots->isNotEmpty())

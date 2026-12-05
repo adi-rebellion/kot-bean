@@ -22,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->web(append: [
             ForcePublicApplicationUrl::class,
+            EnsureRestaurantContext::class,
+            SetRestaurantTimezone::class,
         ]);
 
         $middleware->alias([

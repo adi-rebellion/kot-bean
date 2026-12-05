@@ -10,7 +10,7 @@
                     <h1 class="mt-1 text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
                         How is my restaurant doing today?
                     </h1>
-                    <p class="mt-2 text-slate-400">{{ now()->format('l, F j, Y') }} · {{ auth()->user()->restaurant?->name }}</p>
+                    <p class="mt-2 text-slate-400">{{ \App\Support\RestaurantTime::now()->format('l, F j, Y') }} · {{ auth()->user()->restaurant?->name }}@isset($restaurantTimezoneAbbrev) · {{ $restaurantTimezoneAbbrev }}@endisset</p>
                 </div>
                 <div class="text-left lg:text-right">
                     <p class="text-sm text-slate-400">Today's Sales</p>
@@ -219,7 +219,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <p class="font-semibold text-slate-900">{{ $order->order_number }}</p>
-                                    <p class="text-xs text-slate-500">{{ $order->created_at->format('h:i A') }} · {{ $order->table?->name ?? 'No table' }}</p>
+                                    <p class="text-xs text-slate-500"><x-restaurant-datetime :at="$order->created_at" format="g:i A" /> · {{ $order->table?->name ?? 'No table' }}</p>
                                 </div>
                                 <x-order-status-badge :status="$order->status" />
                             </div>
@@ -253,7 +253,7 @@
                                     <td class="px-6 py-3 text-sm text-slate-600">{{ $order->items->sum('quantity') }} items</td>
                                     <td class="px-6 py-3"><x-order-status-badge :status="$order->status" /></td>
                                     <td class="px-6 py-3 text-right text-sm font-semibold text-slate-900">₹{{ number_format((float) $order->total, 2) }}</td>
-                                    <td class="px-6 py-3 text-right text-sm text-slate-500">{{ $order->created_at->format('h:i A') }}</td>
+                                    <td class="px-6 py-3 text-right text-sm text-slate-500"><x-restaurant-datetime :at="$order->created_at" format="g:i A" /></td>
                                 </tr>
                             @endforeach
                         </tbody>

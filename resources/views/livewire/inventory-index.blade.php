@@ -108,7 +108,7 @@
                     <article wire:key="txn-m-{{ $txn->id }}" class="rounded-lg border border-slate-100 p-3">
                         <div class="flex items-start justify-between gap-2">
                             <p class="font-medium text-slate-900">{{ $txn->product?->name ?? '—' }}</p>
-                            <span class="shrink-0 text-xs text-slate-500">{{ $txn->created_at->format('M j, g:i A') }}</span>
+                            <span class="shrink-0 text-xs text-slate-500"><x-restaurant-datetime :at="$txn->created_at" /></span>
                         </div>
                         <div class="mt-2 grid grid-cols-2 gap-2 text-sm">
                             <div>
@@ -149,7 +149,7 @@
                         <tbody class="divide-y divide-slate-100">
                             @foreach ($transactions as $txn)
                                 <tr wire:key="txn-{{ $txn->id }}" class="hover:bg-slate-50">
-                                    <td class="px-4 py-3 text-sm text-slate-500">{{ $txn->created_at->format('M j, g:i A') }}</td>
+                                    <td class="px-4 py-3 text-sm text-slate-500"><x-restaurant-datetime :at="$txn->created_at" /></td>
                                     <td class="px-4 py-3 text-sm font-medium text-slate-900">{{ $txn->product?->name ?? '—' }}</td>
                                     <td class="px-4 py-3 text-sm text-slate-600">{{ $txn->type->label() }}</td>
                                     <td class="px-4 py-3 text-sm text-slate-600">{{ $txn->quantity }}</td>

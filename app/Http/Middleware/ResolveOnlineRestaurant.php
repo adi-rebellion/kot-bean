@@ -30,7 +30,10 @@ class ResolveOnlineRestaurant
         $request->route()->setParameter('restaurant', $restaurant);
 
         $timezone = Timezones::resolve($restaurant->timezone);
-        config(['app.display_timezone' => $timezone]);
+        config([
+            'app.timezone' => $timezone,
+            'app.display_timezone' => $timezone,
+        ]);
         date_default_timezone_set($timezone);
 
         return $next($request);

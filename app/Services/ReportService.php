@@ -349,7 +349,7 @@ class ReportService
 
         $rows = Order::query()
             ->select([
-                DB::raw('HOUR(created_at) as hour'),
+                DB::raw($this->sqlHourOf('created_at').' as hour'),
                 DB::raw('COUNT(*) as order_count'),
                 DB::raw('SUM(total) as total_sales'),
             ])
@@ -403,7 +403,7 @@ class ReportService
 
         $rows = Order::query()
             ->select([
-                DB::raw('DATE(created_at) as date'),
+                DB::raw($this->sqlDateOf('created_at').' as date'),
                 DB::raw('COUNT(*) as order_count'),
                 DB::raw('SUM(total) as total_sales'),
             ])
@@ -475,5 +475,21 @@ class ReportService
             'orders' => $orders,
             'type' => 'monthly',
         ];
+    }
+
+    private function sqlHourOf(string $column): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => "CAST(strftime('%H', {$column}) AS INTEGER)",
+            default => "HOUR({$column})",
+        };
+    }
+
+    private function sqlDateOf(string $column): string
+    {
+        return match (DB::connection()->getDriverName()) {
+            'sqlite' => "date({$column})",
+            default => "DATE({$column})",
+        };
     }
 }
