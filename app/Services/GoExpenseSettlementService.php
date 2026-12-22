@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\GoExpenseMember;
+use App\Models\GoSharedExpense;
+use Illuminate\Support\Collection;
+
+class GoExpenseSettlementService
+{
+    /**
+     * @return array{
+     *     trip_total: float,
+     *     member_summaries: list<array{
+     *         member_id: int,
+     *         name: string,
+     *         total_paid: float,
+     *         fair_share: float,
+     *         net_balance: float
+     *     }>
+     * }
+     */
+    public function summarize(): array
+    {
+        $members = GoExpenseMember::query()->orderBy('name')->get();
+        $expenses = GoSharedExpense::query()
+            ->with(['paidBy', 'participants'])
+            ->latest()
+            ->get();
+
+        $paidTotals = array_fill_keys($members->pluck('id')->all(), 0.0);
+        $shareTotals = array_fill_keys($members->pluck('id')->all(), 0.0);
+
+        foreach ($expenses as $expense) {
+            $amount = (float) $expense->amount;
+            $paidTotals[$expense->paid_by_member_id] = ($paidTotals[$expense->paid_by_member_id] ?? 0) + $amount;
+
+            $participantIds = $expense->participants->pluck('id');
+            $count = max(1, $participantIds->count());
+            $split = round($amount / $count, 2);
+            $allocated = 0.0;
+
+            foreach ($participantIds->values() as $index => $memberId) {
+                $portion = $index === $count - 1
+                    ? round($amount - $allocated, 2)
+                    : $split;
+                $allocated += $portion;
+                $shareTotals[$memberId] = ($shareTotals[$memberId] ?? 0) + $portion;
+            }
+        }
+
+        $memberSummaries = $members->map(function (GoExpenseMember $member) use ($paidTotals, $shareTotals): array {
+            $paid = round((float) ($paidTotals[$member->id] ?? 0), 2);
+            $share = round((float) ($shareTotals[$member->id] ?? 0), 2);
+
+            return [
+                'member_id' => $member->id,
+                'name' => $member->name,
+                'total_paid' => $paid,
+                'fair_share' => $share,
+                'net_balance' => round($paid - $share, 2),
+            ];
+        })->values()->all();
+
+        return [
+            'trip_total' => round((float) $expenses->sum(fn (GoSharedExpense $expense): float => (float) $expense->amount), 2),
+            'member_summaries' => $memberSummaries,
+        ];
+    }
+
+    /**
+     * @return Collection<int, GoSharedExpense>
+     */
+    public function recentExpenses(): Collection
+    {
+        return GoSharedExpense::query()
+            ->with(['paidBy', 'participants'])
+            ->latest()
+            ->get();
+    }
+}
