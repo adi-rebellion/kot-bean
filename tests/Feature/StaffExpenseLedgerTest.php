@@ -124,6 +124,40 @@ class StaffExpenseLedgerTest extends TestCase
             ->assertDontSee('Unlabeled expense');
     }
 
+    public function test_expenses_index_shows_who_paid_how_much(): void
+    {
+        Expense::create([
+            'restaurant_id' => $this->restaurant->id,
+            'title' => 'Staff advance',
+            'category' => 'misc',
+            'amount' => 500,
+            'payment_status' => ExpensePaymentStatus::Paid,
+            'paid_amount' => 500,
+            'expense_date' => now(),
+            'created_by' => $this->owner->id,
+            'paid_by_user_id' => $this->staffMember->id,
+        ]);
+
+        Expense::create([
+            'restaurant_id' => $this->restaurant->id,
+            'title' => 'Owner supply run',
+            'category' => 'supplies',
+            'amount' => 300,
+            'payment_status' => ExpensePaymentStatus::Paid,
+            'paid_amount' => 300,
+            'expense_date' => now(),
+            'created_by' => $this->owner->id,
+            'paid_by_user_id' => $this->owner->id,
+        ]);
+
+        Livewire::actingAs($this->owner)
+            ->test(ExpensesIndex::class)
+            ->assertSee('Who paid how much')
+            ->assertSee($this->staffMember->name)
+            ->assertSee('₹500.00')
+            ->assertSee('₹300.00');
+    }
+
     public function test_staff_ledger_filters_by_paid_by(): void
     {
         Expense::create([

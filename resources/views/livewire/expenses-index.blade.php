@@ -15,6 +15,34 @@
         <div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('success') }}</div>
     @endif
 
+    @if ($paidByTotals !== [])
+        <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <h2 class="text-base font-semibold text-slate-900">Who paid how much</h2>
+            <p class="mt-1 text-sm text-slate-500">Sum of expense amounts where that person is set as <span class="font-medium text-slate-700">Paid by</span>.</p>
+
+            <div class="mt-4 overflow-x-auto">
+                <table class="min-w-full divide-y divide-slate-200 text-sm">
+                    <thead>
+                        <tr class="text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                            <th class="px-3 py-2">Paid by</th>
+                            <th class="px-3 py-2 text-right">Total (₹)</th>
+                            <th class="px-3 py-2 text-right">Expenses</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        @foreach ($paidByTotals as $row)
+                            <tr wire:key="paid-by-total-{{ $row['user_id'] ?? 'unset' }}">
+                                <td class="px-3 py-3 font-medium text-slate-900">{{ $row['name'] }}</td>
+                                <td class="px-3 py-3 text-right text-lg font-bold text-amber-600">₹{{ number_format($row['total_paid'], 2) }}</td>
+                                <td class="px-3 py-3 text-right text-slate-500">{{ $row['expense_count'] }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    @endif
+
     @if ($showForm)
         <form wire:submit="save" class="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
             <h2 class="text-lg font-semibold text-slate-900">{{ $editingId ? 'Edit Expense' : 'New Expense' }}</h2>

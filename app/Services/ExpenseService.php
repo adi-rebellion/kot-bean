@@ -86,6 +86,60 @@ class ExpenseService
             ->get();
     }
 
+    public function totalForRestaurant(Restaurant $restaurant): float
+    {
+        return round((float) Expense::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->sum('amount'), 2);
+    }
+
+    /**
+     * @return list<array{user_id: int|null, name: string, total_paid: float, expense_count: int}>
+     */
+    public function totalsPaidByStaff(Restaurant $restaurant): array
+    {
+        $paidAggregates = Expense::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereNotNull('paid_by_user_id')
+            ->selectRaw('paid_by_user_id as user_id, SUM(amount) as total_amount, COUNT(*) as expense_count')
+            ->groupBy('paid_by_user_id')
+            ->get()
+            ->keyBy('user_id');
+
+        $unattributedPaid = Expense::query()
+            ->where('restaurant_id', $restaurant->id)
+            ->whereNull('paid_by_user_id')
+            ->selectRaw('COUNT(*) as expense_count, COALESCE(SUM(amount), 0) as total_amount')
+            ->first();
+
+        $rows = $this->staffForRestaurant($restaurant)->map(function (User $member) use ($paidAggregates): array {
+            $paid = $paidAggregates->get($member->id);
+
+            return [
+                'user_id' => $member->id,
+                'name' => $member->name,
+                'total_paid' => round((float) ($paid->total_amount ?? 0), 2),
+                'expense_count' => (int) ($paid->expense_count ?? 0),
+            ];
+        })->filter(fn (array $row): bool => $row['total_paid'] > 0)
+            ->values()
+            ->all();
+
+        usort($rows, fn (array $left, array $right): int => $right['total_paid'] <=> $left['total_paid']
+            ?: strcasecmp($left['name'], $right['name']));
+
+        if ($unattributedPaid && (int) $unattributedPaid->expense_count > 0) {
+            $rows[] = [
+                'user_id' => null,
+                'name' => 'Paid by not set',
+                'total_paid' => round((float) $unattributedPaid->total_amount, 2),
+                'expense_count' => (int) $unattributedPaid->expense_count,
+            ];
+        }
+
+        return $rows;
+    }
+
     public function staffForRestaurant(Restaurant $restaurant): Collection
     {
         return $restaurant->members()

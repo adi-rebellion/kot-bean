@@ -174,7 +174,8 @@ class ExpensesIndex extends Component
             'vendors' => app(VendorService::class)->listForRestaurant($restaurant),
             'staffMembers' => $expenseService->staffForRestaurant($restaurant),
             'paymentStatuses' => ExpensePaymentStatus::cases(),
-            'totalExpenses' => Expense::query()->sum('amount'),
+            'totalExpenses' => $expenseService->totalForRestaurant($restaurant),
+            'paidByTotals' => $expenseService->totalsPaidByStaff($restaurant),
         ]);
     }
 }
