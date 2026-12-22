@@ -5,7 +5,7 @@
 @endphp
 
 <div class="space-y-4 sm:space-y-6">
-    <a href="{{ route('go-expenses') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800">
+    <a href="{{ route('go-expenses') }}" wire:navigate class="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800">
         ← All trips
     </a>
 
@@ -162,7 +162,7 @@
                     <label for="expenseDescription" class="mb-1.5 block text-sm font-medium text-slate-700">What was this for?</label>
                     <input
                         id="expenseDescription"
-                        wire:model.live="description"
+                        wire:model="description"
                         type="text"
                         enterkeyhint="next"
                         placeholder="Dinner, cab, hotel…"
@@ -178,7 +178,7 @@
                         <label for="expenseAmount" class="mb-1.5 block text-sm font-medium text-slate-700">Amount (₹)</label>
                         <input
                             id="expenseAmount"
-                            wire:model.live="amount"
+                            wire:model="amount"
                             type="number"
                             inputmode="decimal"
                             step="0.01"
@@ -192,7 +192,7 @@
                     </div>
                     <div>
                         <label for="paidByMember" class="mb-1.5 block text-sm font-medium text-slate-700">Paid by</label>
-                        <select id="paidByMember" wire:model.live="paid_by_member_id" class="go-expenses-input">
+                        <select id="paidByMember" wire:model="paid_by_member_id" class="go-expenses-input">
                             <option value="">Select…</option>
                             @foreach ($members as $member)
                                 <option value="{{ $member->id }}">{{ $member->name }}</option>
@@ -210,16 +210,13 @@
                         @foreach ($members as $member)
                             <label
                                 wire:key="participant-{{ $member->id }}"
-                                class="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border px-3 py-2.5 text-sm font-medium transition
-                                    {{ in_array($member->id, array_map('intval', $participant_member_ids), true)
-                                        ? 'border-teal-500 bg-teal-50 text-teal-950 shadow-sm'
-                                        : 'border-slate-200 bg-white text-slate-700' }}"
+                                class="flex min-h-12 cursor-pointer items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition has-[:checked]:border-teal-500 has-[:checked]:bg-teal-50 has-[:checked]:text-teal-950 has-[:checked]:shadow-sm"
                             >
                                 <input
                                     type="checkbox"
                                     class="h-4 w-4 shrink-0 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
                                     value="{{ $member->id }}"
-                                    wire:model.live="participant_member_ids"
+                                    wire:model="participant_member_ids"
                                 >
                                 <span class="truncate">{{ $member->name }}</span>
                             </label>

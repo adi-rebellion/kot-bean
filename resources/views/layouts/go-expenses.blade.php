@@ -11,10 +11,10 @@
 
     <title>{{ $title ?? 'Go Expenses' }} — KotBean</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700&display=swap" rel="stylesheet">
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/app.css', 'resources/js/go-expenses.js'])
     @livewireStyles
 </head>
 <body class="go-expenses font-sans antialiased text-slate-900">

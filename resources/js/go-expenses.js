@@ -1,0 +1,1 @@
+// Go Expenses uses Livewire/Alpine from @livewireScripts only (no PWA / Capacitor).

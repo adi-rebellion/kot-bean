@@ -11,6 +11,41 @@ class GoExpenseSettlementService
 {
     /**
      * @return array{
+     *     members: Collection<int, GoExpenseMember>,
+     *     expenses: Collection<int, GoSharedExpense>,
+     *     summary: array{
+     *         trip_total: float,
+     *         member_summaries: list<array{
+     *             member_id: int,
+     *             name: string,
+     *             total_paid: float,
+     *             fair_share: float,
+     *             net_balance: float
+     *         }>
+     *     }
+     * }
+     */
+    public function dashboard(GoTrip $trip): array
+    {
+        $members = $trip->members()->orderBy('name')->get();
+
+        $expenses = $trip->expenses()
+            ->with([
+                'paidBy:id,name',
+                'participants:id,name',
+            ])
+            ->latest()
+            ->get();
+
+        return [
+            'members' => $members,
+            'expenses' => $expenses,
+            'summary' => $this->summarizeFrom($members, $expenses),
+        ];
+    }
+
+    /**
+     * @return array{
      *     trip_total: float,
      *     member_summaries: list<array{
      *         member_id: int,
@@ -23,12 +58,35 @@ class GoExpenseSettlementService
      */
     public function summarize(GoTrip $trip): array
     {
-        $members = $trip->members()->orderBy('name')->get();
-        $expenses = $trip->expenses()
-            ->with(['paidBy', 'participants'])
-            ->latest()
-            ->get();
+        $dashboard = $this->dashboard($trip);
 
+        return $dashboard['summary'];
+    }
+
+    /**
+     * @return Collection<int, GoSharedExpense>
+     */
+    public function recentExpenses(GoTrip $trip): Collection
+    {
+        return $this->dashboard($trip)['expenses'];
+    }
+
+    /**
+     * @param  Collection<int, GoExpenseMember>  $members
+     * @param  Collection<int, GoSharedExpense>  $expenses
+     * @return array{
+     *     trip_total: float,
+     *     member_summaries: list<array{
+     *         member_id: int,
+     *         name: string,
+     *         total_paid: float,
+     *         fair_share: float,
+     *         net_balance: float
+     *     }>
+     * }
+     */
+    private function summarizeFrom(Collection $members, Collection $expenses): array
+    {
         $paidTotals = array_fill_keys($members->pluck('id')->all(), 0.0);
         $shareTotals = array_fill_keys($members->pluck('id')->all(), 0.0);
 
@@ -67,16 +125,5 @@ class GoExpenseSettlementService
             'trip_total' => round((float) $expenses->sum(fn (GoSharedExpense $expense): float => (float) $expense->amount), 2),
             'member_summaries' => $memberSummaries,
         ];
-    }
-
-    /**
-     * @return Collection<int, GoSharedExpense>
-     */
-    public function recentExpenses(GoTrip $trip): Collection
-    {
-        return $trip->expenses()
-            ->with(['paidBy', 'participants'])
-            ->latest()
-            ->get();
     }
 }

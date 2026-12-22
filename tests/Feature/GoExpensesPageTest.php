@@ -80,6 +80,23 @@ class GoExpensesPageTest extends TestCase
             ->assertDontSee('Hidden guest');
     }
 
+    public function test_participants_default_to_all_trip_members(): void
+    {
+        $trip = GoTrip::factory()->create();
+        $alex = GoExpenseMember::factory()->create([
+            'go_trip_id' => $trip->id,
+            'name' => 'Alex',
+        ]);
+        $sam = GoExpenseMember::factory()->create([
+            'go_trip_id' => $trip->id,
+            'name' => 'Sam',
+        ]);
+
+        Livewire::test(GoExpensesPage::class, ['trip' => $trip])
+            ->assertSet('participant_member_ids', [$alex->id, $sam->id])
+            ->assertSet('paid_by_member_id', $alex->id);
+    }
+
     public function test_cannot_save_expense_with_member_from_another_trip(): void
     {
         $trip = GoTrip::factory()->create();

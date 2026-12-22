@@ -39,7 +39,7 @@
             <ul class="mt-4 space-y-3">
                 @foreach ($trips as $trip)
                     <li wire:key="trip-{{ $trip->id }}">
-                        <a href="{{ route('go-expenses.trip', $trip) }}" class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 transition hover:border-teal-200 hover:bg-white">
+                        <a href="{{ route('go-expenses.trip', $trip) }}" wire:navigate class="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 p-4 transition hover:border-teal-200 hover:bg-white">
                             <div class="min-w-0">
                                 <p class="truncate font-semibold text-slate-900">{{ $trip->name }}</p>
                                 <p class="mt-1 text-sm text-slate-500">
