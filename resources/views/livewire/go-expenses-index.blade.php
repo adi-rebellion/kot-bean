@@ -46,6 +46,13 @@
                                     {{ $trip->members_count }} {{ $trip->members_count === 1 ? 'person' : 'people' }}
                                     · {{ $trip->expenses_count }} {{ $trip->expenses_count === 1 ? 'bill' : 'bills' }}
                                 </p>
+                                @if ($trip->created_at)
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        <time datetime="{{ $trip->created_at->toIso8601String() }}" title="{{ $trip->created_at->format('D, M j Y · g:i A') }}">
+                                            Created {{ $trip->created_at->diffForHumans() }}
+                                        </time>
+                                    </p>
+                                @endif
                             </div>
                             <div class="shrink-0 text-right">
                                 <p class="font-bold text-teal-700">₹{{ number_format((float) ($trip->expenses_sum_amount ?? 0), 2) }}</p>

@@ -61,6 +61,8 @@ class GoExpensesPageTest extends TestCase
         $this->assertCount(2, $expense->participants);
 
         Livewire::test(GoExpensesPage::class, ['trip' => $trip])
+            ->assertSee('Added')
+            ->assertSee('ago')
             ->assertSee('Settle up')
             ->assertSee('Sam')
             ->assertSee('pays')

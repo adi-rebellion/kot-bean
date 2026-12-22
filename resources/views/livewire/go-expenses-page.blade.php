@@ -305,6 +305,13 @@
                                 <p class="mt-1 text-sm leading-5 text-slate-500">
                                     Split: {{ $expense->participants->pluck('name')->join(', ') ?: '—' }}
                                 </p>
+                                @if ($expense->created_at)
+                                    <p class="mt-1 text-xs text-slate-400">
+                                        <time datetime="{{ $expense->created_at->toIso8601String() }}" title="{{ $expense->created_at->format('D, M j Y · g:i A') }}">
+                                            Added {{ $expense->created_at->diffForHumans() }}
+                                        </time>
+                                    </p>
+                                @endif
                                 <div class="mt-3 flex items-center justify-between gap-3">
                                     <p class="text-xs leading-4 text-slate-400">₹{{ number_format($eachShare, 2) }} each · {{ $splitCount }} {{ $splitCount === 1 ? 'person' : 'people' }}</p>
                                     <button
