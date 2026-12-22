@@ -2,15 +2,27 @@
 
 namespace App\Models;
 
+use Database\Factories\GoExpenseMemberFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class GoExpenseMember extends Model
 {
+    /** @use HasFactory<GoExpenseMemberFactory> */
+    use HasFactory;
+
     protected $fillable = [
+        'go_trip_id',
         'name',
     ];
+
+    public function trip(): BelongsTo
+    {
+        return $this->belongsTo(GoTrip::class, 'go_trip_id');
+    }
 
     public function paidExpenses(): HasMany
     {

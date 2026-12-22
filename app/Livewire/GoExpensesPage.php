@@ -4,6 +4,7 @@ namespace App\Livewire;
 
 use App\Models\GoExpenseMember;
 use App\Models\GoSharedExpense;
+use App\Models\GoTrip;
 use App\Services\GoExpenseSettlementService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ use Livewire\Component;
 #[Title('Go Expenses')]
 class GoExpensesPage extends Component
 {
+    public GoTrip $trip;
+
     public string $newMemberName = '';
 
     public string $description = '';
@@ -26,13 +29,18 @@ class GoExpensesPage extends Component
     /** @var list<int> */
     public array $participant_member_ids = [];
 
+    public function mount(GoTrip $trip): void
+    {
+        $this->trip = $trip;
+    }
+
     public function addMember(): void
     {
         $this->validate([
             'newMemberName' => ['required', 'string', 'max:100'],
         ]);
 
-        GoExpenseMember::create([
+        $this->trip->members()->create([
             'name' => trim($this->newMemberName),
         ]);
 
@@ -41,7 +49,7 @@ class GoExpensesPage extends Component
 
     public function removeMember(int $memberId): void
     {
-        $member = GoExpenseMember::findOrFail($memberId);
+        $member = $this->tripMember($memberId);
         $member->delete();
 
         $this->participant_member_ids = array_values(array_diff(
@@ -56,7 +64,7 @@ class GoExpensesPage extends Component
 
     public function saveExpense(): void
     {
-        $memberIds = GoExpenseMember::query()->pluck('id')->all();
+        $memberIds = $this->trip->members()->pluck('id')->all();
 
         $this->validate([
             'description' => ['required', 'string', 'max:255'],
@@ -66,7 +74,7 @@ class GoExpensesPage extends Component
             'participant_member_ids.*' => [Rule::in($memberIds)],
         ]);
 
-        $expense = GoSharedExpense::create([
+        $expense = $this->trip->expenses()->create([
             'description' => trim($this->description),
             'amount' => round((float) $this->amount, 2),
             'paid_by_member_id' => $this->paid_by_member_id,
@@ -79,7 +87,7 @@ class GoExpensesPage extends Component
 
     public function deleteExpense(int $expenseId): void
     {
-        GoSharedExpense::findOrFail($expenseId)->delete();
+        $this->tripExpense($expenseId)->delete();
     }
 
     public function render(): View
@@ -87,9 +95,19 @@ class GoExpensesPage extends Component
         $settlement = app(GoExpenseSettlementService::class);
 
         return view('livewire.go-expenses-page', [
-            'members' => GoExpenseMember::query()->orderBy('name')->get(),
-            'expenses' => $settlement->recentExpenses(),
-            'summary' => $settlement->summarize(),
+            'members' => $this->trip->members()->orderBy('name')->get(),
+            'expenses' => $settlement->recentExpenses($this->trip),
+            'summary' => $settlement->summarize($this->trip),
         ]);
+    }
+
+    private function tripMember(int $memberId): GoExpenseMember
+    {
+        return $this->trip->members()->whereKey($memberId)->firstOrFail();
+    }
+
+    private function tripExpense(int $expenseId): GoSharedExpense
+    {
+        return $this->trip->expenses()->whereKey($expenseId)->firstOrFail();
     }
 }

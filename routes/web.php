@@ -9,6 +9,7 @@ use App\Livewire\CustomersIndex;
 use App\Livewire\DailySalesLedgerIndex;
 use App\Livewire\DashboardPage;
 use App\Livewire\ExpensesIndex;
+use App\Livewire\GoExpensesIndex;
 use App\Livewire\GoExpensesPage;
 use App\Livewire\InventoryIndex;
 use App\Livewire\KitchenDisplay;
@@ -29,9 +30,13 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/manifest.webmanifest', [PwaController::class, 'manifest'])->name('pwa.manifest');
 
-Route::livewire('/go-expenses', GoExpensesPage::class)
+Route::livewire('/go-expenses', GoExpensesIndex::class)
     ->middleware('throttle:120,1')
     ->name('go-expenses');
+
+Route::livewire('/go-expenses/{trip:share_token}', GoExpensesPage::class)
+    ->middleware('throttle:120,1')
+    ->name('go-expenses.trip');
 
 Route::get('/', function () {
     return auth()->check()

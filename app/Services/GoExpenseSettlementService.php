@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\GoExpenseMember;
 use App\Models\GoSharedExpense;
+use App\Models\GoTrip;
 use Illuminate\Support\Collection;
 
 class GoExpenseSettlementService
@@ -20,10 +21,10 @@ class GoExpenseSettlementService
      *     }>
      * }
      */
-    public function summarize(): array
+    public function summarize(GoTrip $trip): array
     {
-        $members = GoExpenseMember::query()->orderBy('name')->get();
-        $expenses = GoSharedExpense::query()
+        $members = $trip->members()->orderBy('name')->get();
+        $expenses = $trip->expenses()
             ->with(['paidBy', 'participants'])
             ->latest()
             ->get();
@@ -71,9 +72,9 @@ class GoExpenseSettlementService
     /**
      * @return Collection<int, GoSharedExpense>
      */
-    public function recentExpenses(): Collection
+    public function recentExpenses(GoTrip $trip): Collection
     {
-        return GoSharedExpense::query()
+        return $trip->expenses()
             ->with(['paidBy', 'participants'])
             ->latest()
             ->get();
