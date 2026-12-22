@@ -21,6 +21,13 @@ class GoExpenseSettlementService
      *             total_paid: float,
      *             fair_share: float,
      *             net_balance: float
+     *         }>,
+     *         settlements: list<array{
+     *             from_member_id: int,
+     *             from_name: string,
+     *             to_member_id: int,
+     *             to_name: string,
+     *             amount: float
      *         }>
      *     }
      * }
@@ -53,6 +60,13 @@ class GoExpenseSettlementService
      *         total_paid: float,
      *         fair_share: float,
      *         net_balance: float
+     *     }>,
+     *     settlements: list<array{
+     *         from_member_id: int,
+     *         from_name: string,
+     *         to_member_id: int,
+     *         to_name: string,
+     *         amount: float
      *     }>
      * }
      */
@@ -82,6 +96,13 @@ class GoExpenseSettlementService
      *         total_paid: float,
      *         fair_share: float,
      *         net_balance: float
+     *     }>,
+     *     settlements: list<array{
+     *         from_member_id: int,
+     *         from_name: string,
+     *         to_member_id: int,
+     *         to_name: string,
+     *         amount: float
      *     }>
      * }
      */
@@ -124,6 +145,85 @@ class GoExpenseSettlementService
         return [
             'trip_total' => round((float) $expenses->sum(fn (GoSharedExpense $expense): float => (float) $expense->amount), 2),
             'member_summaries' => $memberSummaries,
+            'settlements' => $this->simplifySettlements($memberSummaries),
         ];
+    }
+
+    /**
+     * @param  list<array{
+     *     member_id: int,
+     *     name: string,
+     *     total_paid: float,
+     *     fair_share: float,
+     *     net_balance: float
+     * }>  $memberSummaries
+     * @return list<array{
+     *     from_member_id: int,
+     *     from_name: string,
+     *     to_member_id: int,
+     *     to_name: string,
+     *     amount: float
+     * }>
+     */
+    public function simplifySettlements(array $memberSummaries): array
+    {
+        $creditors = [];
+        $debtors = [];
+
+        foreach ($memberSummaries as $row) {
+            $net = round((float) $row['net_balance'], 2);
+
+            if ($net > 0) {
+                $creditors[] = [
+                    'member_id' => $row['member_id'],
+                    'name' => $row['name'],
+                    'balance' => $net,
+                ];
+            } elseif ($net < 0) {
+                $debtors[] = [
+                    'member_id' => $row['member_id'],
+                    'name' => $row['name'],
+                    'balance' => abs($net),
+                ];
+            }
+        }
+
+        usort($creditors, fn (array $left, array $right): int => $right['balance'] <=> $left['balance']);
+        usort($debtors, fn (array $left, array $right): int => $right['balance'] <=> $left['balance']);
+
+        $settlements = [];
+        $creditorIndex = 0;
+        $debtorIndex = 0;
+        $creditorCount = count($creditors);
+        $debtorCount = count($debtors);
+
+        while ($creditorIndex < $creditorCount && $debtorIndex < $debtorCount) {
+            $amount = round(min($creditors[$creditorIndex]['balance'], $debtors[$debtorIndex]['balance']), 2);
+
+            if ($amount <= 0) {
+                break;
+            }
+
+            $settlements[] = [
+                'from_member_id' => $debtors[$debtorIndex]['member_id'],
+                'from_name' => $debtors[$debtorIndex]['name'],
+                'to_member_id' => $creditors[$creditorIndex]['member_id'],
+                'to_name' => $creditors[$creditorIndex]['name'],
+                'amount' => $amount,
+            ];
+
+            $creditors[$creditorIndex]['balance'] = round($creditors[$creditorIndex]['balance'] - $amount, 2);
+            $debtors[$debtorIndex]['balance'] = round($debtors[$debtorIndex]['balance'] - $amount, 2);
+
+            if ($creditors[$creditorIndex]['balance'] <= 0) {
+                $creditorIndex++;
+            }
+
+            if ($debtors[$debtorIndex]['balance'] <= 0) {
+                $debtorIndex++;
+            }
+        }
+
+        return $settlements;
     }
 }

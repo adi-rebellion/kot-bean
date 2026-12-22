@@ -64,10 +64,49 @@
         </section>
     @endif
 
+    <section
+        id="settle-up"
+        class="scroll-mt-28 rounded-[1.75rem] border-2 border-amber-200/80 bg-gradient-to-br from-amber-50 to-white p-4 shadow-sm shadow-amber-950/10 sm:p-6"
+        wire:key="settle-up-{{ $expenseCount }}-{{ count($summary['settlements'] ?? []) }}"
+    >
+        <div class="flex items-start justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-semibold tracking-tight text-slate-900">Settle up</h2>
+                <p class="mt-1 text-sm text-slate-600">Who pays whom — recalculated after every bill.</p>
+            </div>
+            @if ($expenseCount > 0)
+                <span class="shrink-0 rounded-full bg-amber-200/80 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-950">Live</span>
+            @endif
+        </div>
+
+        @if (($summary['settlements'] ?? []) !== [])
+            <ul class="mt-4 space-y-3">
+                @foreach ($summary['settlements'] as $settlement)
+                    <li
+                        wire:key="settlement-{{ $settlement['from_member_id'] }}-{{ $settlement['to_member_id'] }}-{{ $settlement['amount'] }}"
+                        class="rounded-2xl border border-amber-100 bg-white/90 px-4 py-3.5 shadow-sm"
+                    >
+                        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm sm:text-base">
+                            <span class="font-semibold text-rose-700">{{ $settlement['from_name'] }}</span>
+                            <span class="text-slate-400">pays</span>
+                            <span class="font-semibold text-emerald-800">{{ $settlement['to_name'] }}</span>
+                        </div>
+                        <p class="mt-2 text-2xl font-bold tracking-tight text-slate-900">₹{{ number_format($settlement['amount'], 2) }}</p>
+                    </li>
+                @endforeach
+            </ul>
+            <p class="mt-3 text-xs text-slate-500">Fewest payments to clear everyone's balance. Send UPI or cash for each line.</p>
+        @elseif ($expenseCount > 0 && ($summary['member_summaries'] ?? []) !== [])
+            <p class="mt-4 rounded-2xl border border-emerald-100 bg-emerald-50 px-4 py-4 text-sm font-medium text-emerald-900">Everyone is square — no payments needed.</p>
+        @else
+            <p class="mt-4 text-sm text-slate-500">Add members and at least one bill to see who owes whom.</p>
+        @endif
+    </section>
+
     <section id="balances" class="scroll-mt-28 rounded-[1.75rem] border border-white/70 bg-white/90 p-4 shadow-sm shadow-emerald-950/5 backdrop-blur sm:p-6">
         <div>
-            <h2 class="text-lg font-semibold tracking-tight text-slate-900">Dashboard</h2>
-            <p class="mt-1 text-sm text-slate-500">Total trip spend and each person’s balance.</p>
+            <h2 class="text-lg font-semibold tracking-tight text-slate-900">Balances</h2>
+            <p class="mt-1 text-sm text-slate-500">What each person paid vs their fair share.</p>
         </div>
 
         @if ($summary['member_summaries'] !== [])
@@ -330,7 +369,7 @@
     @endif
 
     <nav class="go-expenses-dock safe-bottom sm:hidden" aria-label="Trip sections">
-        <a href="#balances" class="go-expenses-dock-link">Balances</a>
+        <a href="#settle-up" class="go-expenses-dock-link">Settle</a>
         <a href="{{ $members->isNotEmpty() ? '#add-expense' : '#people' }}" class="go-expenses-dock-add">Add</a>
         <a href="#history" class="go-expenses-dock-link">Bills</a>
         <a href="#people" class="go-expenses-dock-link">People</a>
